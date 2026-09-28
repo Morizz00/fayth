@@ -16,7 +16,7 @@ function ScrollBridge() {
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]">
       <div
         ref={bar}
-        className="h-full origin-left bg-gradient-to-r from-aurora-a via-gold to-aurora-b"
+        className="h-full origin-left bg-linear-to-r from-aurora-a via-gold to-aurora-b"
         style={{ transform: "scaleX(0)" }}
       />
     </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookmarkButton } from "@/components/quran/BookmarkButton";
 import { VerseBlock } from "@/components/quran/VerseBlock";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -47,7 +48,7 @@ export default async function AyahPage({
       <Link href={`/quran/${surahId}`} className="inline-flex items-center gap-1 text-sm text-muted">
         <IconArrowLeft size={16} /> {surah?.name_transliteration ?? "Surah"}
       </Link>
-      <VerseBlock ayah={ayah} surahId={surahId} />
+      <VerseBlock ayah={ayah} surahId={surahId} actions={<BookmarkButton ayahId={ayah.id} />} />
       {detail?.translations?.length ? (
         <div className="flex flex-col gap-3">
           {detail.translations.map((t) => (

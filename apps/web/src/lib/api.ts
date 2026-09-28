@@ -1,5 +1,6 @@
 import {
   localAyahDetail,
+  localDailyAyah,
   localSearchAyahs,
   localSurahDetail,
   LOCAL_SURAHS,
@@ -56,6 +57,12 @@ export async function getAyahDetail(id: number) {
 
 export async function searchAyahs(query: string, limit = 20) {
   return localSearchAyahs(query, limit);
+}
+
+/** A verse for the day, rotating across the whole bundled corpus. */
+export async function dailyAyah(day = Math.floor(Date.now() / 86_400_000)) {
+  const ayah = localDailyAyah(day);
+  return { surah: await getSurahDetail(ayah.surah_id), ayah };
 }
 
 export function optionalText(value: string | { String?: string; Valid?: boolean } | null | undefined) {

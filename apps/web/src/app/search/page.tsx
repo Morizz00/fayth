@@ -16,7 +16,9 @@ export default async function SearchPage({
     <Page width="wide">
       <header>
         <h1 className="font-display text-4xl font-semibold tracking-tight">Search</h1>
-        <p className="mt-1 text-sm text-muted">Arabic and transliteration in the seeded corpus.</p>
+        <p className="mt-1 text-sm text-muted">
+          Arabic, transliteration, and translation across the bundled surahs.
+        </p>
       </header>
 
       <form action="/search" className="flex gap-2">
@@ -37,7 +39,7 @@ export default async function SearchPage({
       {!query && (
         <EmptyState
           title="Look up a word"
-          body="Try الله or mercy from Al-Fatiha."
+          body="Try الله, mercy, or refuge — across Al-Fatiha, Al-Kawthar, Al-Ikhlas, Al-Falaq, and An-Nas."
         />
       )}
 

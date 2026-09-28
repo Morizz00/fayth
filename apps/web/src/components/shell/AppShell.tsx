@@ -55,7 +55,11 @@ function NavItems({ pathname, desktop }: { pathname: string; desktop?: boolean }
             href={href}
             className={`focus-ring flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-[10px] tracking-[0.14em] uppercase md:min-h-0 md:flex-none md:flex-row md:justify-start md:gap-3 md:px-3 md:py-2.5 md:text-sm md:normal-case md:tracking-normal ${
               desktop ? "" : "py-1"
-            } ${active ? "bg-soft text-gold" : "text-muted hover:text-foreground"}`}
+            } transition-all duration-300 ${
+              active
+                ? "bg-gold/15 text-gold shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--gold)_35%,transparent)]"
+                : "text-muted hover:bg-soft/60 hover:text-foreground"
+            }`}
           >
             <Icon size={desktop ? 20 : 22} />
             {label}
@@ -71,9 +75,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const hijri = hijriDateLabel();
 
   return (
-    <div className="relative min-h-full bg-background text-foreground md:flex">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <VantaFog />
+    <div className="relative min-h-full text-foreground md:flex">
+      {/* Fixed backdrop: the WebGL canvas stays viewport-sized however long the page is. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+        <VantaFog className="opacity-60" />
         <div className="geom-veil absolute inset-0 opacity-70" />
       </div>
 

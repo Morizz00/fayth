@@ -1,26 +1,21 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { optionalText, type Ayah } from "@/lib/api";
 
 export function VerseBlock({
   ayah,
   surahId,
   href,
+  actions,
 }: {
   ayah: Ayah;
   surahId: number;
   href?: string;
+  actions?: ReactNode;
 }) {
   const transliteration = optionalText(ayah.text_transliteration);
-  const inner = (
+  const body = (
     <>
-      <div className="mb-4 flex items-center justify-between text-xs text-muted">
-        <span className="tabular-nums tracking-wide">
-          {surahId}:{ayah.ayah_number}
-        </span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/40 text-[11px] text-gold">
-          {ayah.ayah_number}
-        </span>
-      </div>
       <p
         dir="rtl"
         lang="ar"
@@ -34,13 +29,26 @@ export function VerseBlock({
     </>
   );
 
-  const cls = "surface focus-ring block p-5";
-  if (href) {
-    return (
-      <Link href={href} className={`${cls} transition-colors hover:border-gold/50`}>
-        {inner}
-      </Link>
-    );
-  }
-  return <div className={cls}>{inner}</div>;
+  return (
+    <div className="surface p-5 transition-[border-color,transform] duration-300 hover:border-gold/55">
+      <div className="mb-4 flex items-center justify-between text-xs text-muted">
+        <span className="tabular-nums tracking-wide">
+          {surahId}:{ayah.ayah_number}
+        </span>
+        <span className="flex items-center gap-2">
+          {actions}
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/40 font-display text-base text-gold">
+            {ayah.ayah_number}
+          </span>
+        </span>
+      </div>
+      {href ? (
+        <Link href={href} className="focus-ring block rounded-lg">
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
+    </div>
+  );
 }

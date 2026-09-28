@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookmarkButton } from "@/components/quran/BookmarkButton";
 import { RememberSurah } from "@/components/quran/ContinueReading";
 import { VerseBlock } from "@/components/quran/VerseBlock";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -59,6 +60,7 @@ export default async function SurahPage({
             key={ayah.id}
             ayah={ayah}
             surahId={surah.id}
+            actions={<BookmarkButton ayahId={ayah.id} />}
             href={`/quran/${surah.id}/${ayah.ayah_number}`}
           />
         ))}

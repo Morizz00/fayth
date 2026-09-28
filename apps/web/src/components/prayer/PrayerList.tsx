@@ -18,27 +18,38 @@ export function PrayerList({
         return (
           <div
             key={key}
-            className={`flex items-center justify-between px-4 py-3.5 ${
-              isNext ? "bg-soft" : ""
+            className={`relative flex items-center justify-between px-5 py-4 transition-colors ${
+              isNext ? "bg-gold/10" : "hover:bg-soft/50"
             } border-b border-stroke last:border-b-0`}
           >
-            <span className="flex items-center gap-2 font-medium">
-              {label}
+            {isNext && (
+              <span
+                aria-hidden
+                className="absolute inset-y-0 left-0 w-1 bg-linear-to-b from-aurora-a via-gold to-aurora-b"
+              />
+            )}
+            <span className="flex items-center gap-3">
+              <span className="font-display text-xl">{label}</span>
               {isNext && (
-                <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-gold">
+                <span className="chip">
+                  <span className="animate-pulse-glow h-1.5 w-1.5 rounded-full bg-gold" />
                   Next
                 </span>
               )}
             </span>
-            <span className="tabular-nums text-muted">{formatClock(prayerTimes[key])}</span>
+            <span
+              className={`font-display text-2xl tabular-nums ${isNext ? "text-gold" : "text-foreground/80"}`}
+            >
+              {formatClock(prayerTimes[key])}
+            </span>
           </div>
         );
       })}
-      <div className="flex items-center justify-between border-t border-stroke px-4 py-3 text-sm text-muted">
+      <div className="flex items-center justify-between border-t border-stroke px-5 py-3 text-sm text-muted">
         <span>Midnight</span>
         <span className="tabular-nums">{formatClock(sunnahTimes.middleOfTheNight)}</span>
       </div>
-      <div className="flex items-center justify-between px-4 py-3 text-sm text-muted">
+      <div className="flex items-center justify-between px-5 py-3 text-sm text-muted">
         <span>Last third of the night</span>
         <span className="tabular-nums">{formatClock(sunnahTimes.lastThirdOfTheNight)}</span>
       </div>

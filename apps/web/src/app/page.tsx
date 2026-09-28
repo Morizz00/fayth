@@ -3,24 +3,26 @@ import Link from "next/link";
 import { SplitText } from "@/components/bits/SplitText";
 import { SpotlightCard } from "@/components/bits/SpotlightCard";
 import { NextPrayerHero } from "@/components/home/NextPrayerHero";
-import { Reveal } from "@/components/motion/Reveal";
 import { ContinueReading } from "@/components/quran/ContinueReading";
 import { VerseBlock } from "@/components/quran/VerseBlock";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { IconBeads, IconCalendar, IconCompass, IconSearch } from "@/components/ui/Icon";
+import {
+  IconBeads,
+  IconBookmark,
+  IconCalendar,
+  IconCompass,
+  IconMap,
+  IconMoon,
+  IconSearch,
+} from "@/components/ui/Icon";
 import { Page } from "@/components/ui/Page";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { getSurahDetail } from "@/lib/api";
+import { dailyAyah } from "@/lib/api";
 import { greeting, gregorianDateLabel, hijriDateLabel } from "@/lib/dates";
 
 export default async function HomePage() {
-  const surah = await getSurahDetail(1);
-  const day = Math.floor(Date.now() / 86_400_000);
-  const ayah = surah?.ayahs?.length
-    ? surah.ayahs[day % surah.ayahs.length]
-    : null;
+  const { surah, ayah } = await dailyAyah();
 
   return (
     <Page>
@@ -31,7 +33,7 @@ export default async function HomePage() {
           text="HUDA"
           className="mt-2 font-display text-5xl font-semibold tracking-tight md:text-6xl"
         />
-        <p dir="rtl" lang="ar" className="mt-1 font-amiri text-3xl text-gold">
+        <p dir="rtl" lang="ar" className="text-gold-gradient mt-1 font-amiri text-4xl">
           هُدًى
         </p>
         <div className="ornament-line my-4" />
@@ -39,26 +41,15 @@ export default async function HomePage() {
         <p className="text-xs text-muted">{gregorianDateLabel()}</p>
       </header>
 
-      <Reveal>
-        <NextPrayerHero />
-      </Reveal>
+      <NextPrayerHero />
 
-      <Reveal delay={0.08}>
-        <section className="flex flex-col gap-3">
-          <SectionHeader title="Today’s Quran" subtitle="A quiet place to continue" />
-          <ContinueReading />
-          {ayah && surah ? (
-            <VerseBlock ayah={ayah} surahId={surah.id} href={`/quran/${surah.id}/${ayah.ayah_number}`} />
-          ) : (
-            <EmptyState
-              title="Daily ayah is waiting on the API"
-              body="Start the Go API and seed Al-Fatiha to show a verse here. The rest of HUDA still works offline."
-              actionLabel="Open the Quran"
-              actionHref="/quran"
-            />
-          )}
-        </section>
-      </Reveal>
+      <section className="flex flex-col gap-3">
+        <SectionHeader title="Today’s Quran" subtitle="A quiet place to continue" />
+        <ContinueReading />
+        {surah && (
+          <VerseBlock ayah={ayah} surahId={surah.id} href={`/quran/${surah.id}/${ayah.ayah_number}`} />
+        )}
+      </section>
 
       <section className="flex flex-col gap-3">
         <SectionHeader title="Duas & Adhkar" />
@@ -85,6 +76,16 @@ export default async function HomePage() {
           <Quick href="/dhikr" title="Dhikr" body="A quiet counter" icon={IconBeads} />
           <Quick href="/calendar" title="Calendar" body="Hijri dates" icon={IconCalendar} />
           <Quick href="/search" title="Search" body="Look up an ayah" icon={IconSearch} />
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <SectionHeader title="Worship & journeys" subtitle="Tools for the seasons of the year" />
+        <div className="grid grid-cols-2 gap-3">
+          <Quick href="/ramadan" title="Ramadan" body="Fasts, khatm, suhoor & iftar" icon={IconMoon} />
+          <Quick href="/mosques" title="Mosques" body="Find one nearby" icon={IconMap} />
+          <Quick href="/hajj" title="Hajj" body="The days and rites" icon={IconCalendar} />
+          <Quick href="/bookmarks" title="Bookmarks" body="Verses you saved" icon={IconBookmark} />
         </div>
       </section>
     </Page>

@@ -110,7 +110,7 @@ export function NextPrayerHero() {
       </p>
       <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-hero-fg/10">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-aurora-a via-gold to-aurora-b transition-[width] duration-1000 ease-linear"
+          className="h-full rounded-full bg-linear-to-r from-aurora-a via-gold to-aurora-b transition-[width] duration-1000 ease-linear"
           style={{ width: `${(result.progress * 100).toFixed(1)}%` }}
         />
       </div>

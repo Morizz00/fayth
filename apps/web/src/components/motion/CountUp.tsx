@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
+/** Counts up on first view; later value changes tween from whatever is currently shown. */
 export function CountUp({
   value,
   suffix = "",
@@ -15,22 +16,33 @@ export function CountUp({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(0);
+  const first = useRef(true);
 
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el || prefersReducedMotion()) return;
-      const state = { v: 0 };
-      el.textContent = `0${suffix}`;
+      if (!el) return;
+      if (prefersReducedMotion()) {
+        shown.current = value;
+        el.textContent = `${value}${suffix}`;
+        return;
+      }
+      const state = { v: first.current ? 0 : shown.current };
+      el.textContent = `${Math.round(state.v)}${suffix}`;
       gsap.to(state, {
         v: value,
-        duration,
+        duration: first.current ? duration : 0.6,
         ease: "power2.out",
         onUpdate: () => {
+          shown.current = state.v;
           el.textContent = `${Math.round(state.v)}${suffix}`;
         },
-        scrollTrigger: { trigger: el, start: "top 96%", once: true },
+        ...(first.current
+          ? { scrollTrigger: { trigger: el, start: "top 96%", once: true } }
+          : {}),
       });
+      first.current = false;
     },
     { dependencies: [value, suffix], scope: ref },
   );
