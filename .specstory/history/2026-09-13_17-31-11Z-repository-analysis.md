@@ -4420,21 +4420,352 @@ only frontedn
 
 _**Agent (grok-4.6)**_
 
+<think><details><summary>Thought Process</summary>
+The user's "only frontend" request is ambiguous.
+
+Possible interpretations include skipping the Go API, making the app frontend-only, or limiting work to frontend tasks.
+
+The most likely interpretation is that they only want the Next.js frontend server, not the Go API. Another possibility is that they want the app to function without any backend dependency, using local mock data instead.
+
+I will treat this as a frontend-only requirement. The plan is to embed seed Quran data directly in the Next.js app so the reader works without the Go API. This avoids API-dependent loading states on localhost:3010.
+
+Checking the current home and Quran page logic. Adding a small local Al-Fatiha fixture so the frontend is self-contained.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+You want the Next.js app to stand on its own. I’ll keep Quran and home working from local data so nothing depends on the Go API.
+
+_**Agent (grok-4.6)**_
+
 <tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
-<summary>Tool use: **read_file_v2** • Read file: </summary>
+<summary>Tool use: **read_file_v2** • Read file: d:\development\personal-proj\huda\apps\web\src\lib\api.ts</summary>
 
 </details></tool-use>
 
 _**Agent (grok-4.6)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
-<summary>Tool use: **read_file_v2** • Read file: </summary>
+<summary>Tool use: **read_file_v2** • Read file: d:\development\personal-proj\huda\apps\web\src\app\page.tsx</summary>
 
 </details></tool-use>
 
 _**Agent (grok-4.6)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
-<summary>Tool use: **read_file_v2** • Read file: </summary>
+<summary>Tool use: **read_file_v2** • Read file: d:\development\personal-proj\huda\services\api\db\seed\001_al_fatiha.sql</summary>
 
 </details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+Adding local fixture data so api.ts falls back to it. Quran, search, and home will work without Go.
+
+The API will be bypassed entirely. Local fixtures will serve all data directly. This avoids server render timeouts.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: d:\development\personal-proj\huda\apps\web\src\lib\quran-local.ts</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: d:\development\personal-proj\huda\apps\web\src\lib\api.ts</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: d:\development\personal-proj\huda\apps\web\src\app\quran\page.tsx</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: d:\development\personal-proj\huda\apps\web\src\app\search\page.tsx</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+Updating the search empty state copy to remove API references.
+
+Fetching home and quran pages to verify changes. The dev server on port 3010 should hot reload.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: d:\development\personal-proj\huda\apps\web\src\app\search\page.tsx</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="shell" data-tool-name="run_terminal_command_v2"><details>
+<summary>Tool use: **run_terminal_command_v2** • Run command: $r1 = Invoke-WebRequest -Uri &#34;http://localhost:3010/&#34; -UseBasicParsing -TimeoutSec 20; $r2 = Invoke-WebRequest -Uri &#34;http://localhost:3010/quran&#34; -UseBasicParsing -TimeoutSec 20; $r3 = Invoke-WebRequest -Uri &#34;http://localhost:3010/quran/1&#34; -UseBasicParsing -TimeoutSec 20; Write-Output (&#34;home {0} fatiha={1}&#34; -f $r1.StatusCode, ($r1.Content -match &#39;الفاتحة&#39; -or $r1.Content -match &#39;Al-Fatiha&#39; -or $r1.Content -match &#39;الْحَمْد&#39;)); Write-Output (&#34;list {0} fatiha={1}&#34; -f $r2.StatusCode, ($r2.Content -match &#39;Al-Fatiha&#39;)); Write-Output (&#34;surah {0} ayah={1}&#34; -f $r3.StatusCode, ($r3.Content -match &#39;بِسْمِ&#39;))</summary>
+```bash
+$r1 = Invoke-WebRequest -Uri "http://localhost:3010/" -UseBasicParsing -TimeoutSec 20; $r2 = Invoke-WebRequest -Uri "http://localhost:3010/quran" -UseBasicParsing -TimeoutSec 20; $r3 = Invoke-WebRequest -Uri "http://localhost:3010/quran/1" -UseBasicParsing -TimeoutSec 20; Write-Output ("home {0} fatiha={1}" -f $r1.StatusCode, ($r1.Content -match 'الفاتحة' -or $r1.Content -match 'Al-Fatiha' -or $r1.Content -match 'الْحَمْد')); Write-Output ("list {0} fatiha={1}" -f $r2.StatusCode, ($r2.Content -match 'Al-Fatiha')); Write-Output ("surah {0} ayah={1}" -f $r3.StatusCode, ($r3.Content -match 'بِسْمِ'))
+```
+
+```
+]633;Chome 200 fatiha=True
+list 200 fatiha=True
+surah 200 ayah=True
+]633;Chome 200 fatiha=True
+list 200 fatiha=True
+surah 200 ayah=True
+]633;D;0
+
+```
+</details></tool-use>
+
+---
+
+_**User**_
+
+stop the server
+
+---
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+Stopping the Next.js development server.
+
+Locating the Next.js process by PID from the terminal file. Will kill the process tree on Windows. Checking terminal 51148 too. Only stopping the HUDA Next.js servers.
+
+Targeting port 3010 specifically. Killing its process tree on Windows. Port 3000 may be left alone since it predates this session.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51145.txt</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51148.txt</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+Killing the process tree for PID 29356 on Windows.
+
+Considering PowerShell Stop-Process and taskkill with /T /F. Will check port 3010 for child processes.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="shell" data-tool-name="run_terminal_command_v2"><details>
+<summary>Tool use: **run_terminal_command_v2**</summary>
+An unknown error occurred
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+The stop command targeted System processes. Those are PID 0/4 and cannot be killed.
+
+Process 29356 was terminated successfully. Port 3010 remains in TIME_WAIT under System. I will check if port 3010 is still listening. I will read process 51145 for status.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51145.txt</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="shell" data-tool-name="run_terminal_command_v2"><details>
+<summary>Tool use: **run_terminal_command_v2** • Run command: Get-NetTCPConnection -LocalPort 3010 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalPort, OwningProcess, State</summary>
+```bash
+Get-NetTCPConnection -LocalPort 3010 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalPort, OwningProcess, State
+```
+
+```
+]633;C
+```
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+The listen check returned no output before backgrounding. The server likely had no active Listen state.
+
+The server terminal now shows the process was killed. The server is stopped.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+Stopped. The Next.js app on **http://localhost:3010** is no longer running.
+
+---
+
+_**User**_
+
+<timestamp>Saturday, Sep 19, 2026, 11:09 PM (UTC+5:30)</timestamp>
+<system_notification>
+The following task has finished. If you were already aware, ignore this notification and do not restate prior responses.
+
+<task>
+kind: shell
+status: success
+task_id: 51147
+title: Re-run Next.js production build
+tool_call_id: call-974d455e-2d03-4352-b58d-5f2027f4f811-248
+fc_0d13bfca-9dae-9603-8591-697afcecf9a6_0
+output_path: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51147.txt
+</task>
+</system_notification>
+
+---
+
+_**User**_
+
+<timestamp>Saturday, Sep 19, 2026, 11:09 PM (UTC+5:30)</timestamp>
+<system_notification>
+The following task has finished. If you were already aware, ignore this notification and do not restate prior responses.
+
+<task>
+kind: shell
+status: error
+task_id: 51145
+title: Start Next.js on port 3010
+tool_call_id: call-9b8ddd9b-a4a6-4f4b-bb19-102b994fef57-244
+fc_0e77ce9d-5648-9c7c-9292-d2079d5e26d6_0
+detail: exit_code=1
+output_path: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51145.txt
+</task>
+</system_notification>
+
+---
+
+_**User**_
+
+<timestamp>Saturday, Sep 19, 2026, 11:09 PM (UTC+5:30)</timestamp>
+<system_notification>
+The following task has finished. If you were already aware, ignore this notification and do not restate prior responses.
+
+<task>
+kind: shell
+status: success
+task_id: 51148
+title: Verify Quran pages work without Go API
+tool_call_id: call-1e755624-6168-4db4-86a7-6555927dbb25-264
+fc_51132b4f-aa43-92d4-b1b6-afe1860b1ef9_1
+output_path: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51148.txt
+</task>
+</system_notification>
+<user_query>Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>
+
+---
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+Preparing a brief update on the completed or errored background tasks.
+
+Production build succeeded. The Next.js server on port 3010 exited with an error because it was stopped as requested. Quran page verification passed with all pages returning 200 and displaying Al-Fatiha.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+The Quran checks finished before the server went down: Home, `/quran`, and `/quran/1` all returned **200** with Al-Fatiha from the local frontend data — no Go API.
+
+The Next.js process on **3010** then exited because you asked to stop it. The production build that was still in the queue had already succeeded.
+
+---
+
+_**User**_
+
+<timestamp>Saturday, Sep 19, 2026, 11:09 PM (UTC+5:30)</timestamp>
+<system_notification>
+The following task has finished. If you were already aware, ignore this notification and do not restate prior responses.
+
+<task>
+kind: shell
+status: error
+task_id: 51149
+title: Stop Next.js process on port 3010
+tool_call_id: call-d49c9ba4-d7e7-4f4d-b28f-f65afa3cea7b-267
+fc_e2111fee-5442-9283-ac72-4b98e6eb6ede_0
+detail: exit_code=128
+output_path: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51149.txt
+</task>
+</system_notification>
+<user_query>Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>
+
+---
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+The taskkill command exited with error code 128.
+
+The Next.js process stopped successfully. The error came from failing to kill system PIDs. No follow-up is needed.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+The stop command still did its job: the Next.js process on **3010** was killed. The error afterward was Windows refusing to touch leftover system sockets, not the app still running.
+
+---
+
+_**User**_
+
+<timestamp>Saturday, Sep 19, 2026, 11:10 PM (UTC+5:30)</timestamp>
+<system_notification>
+The following task has finished. If you were already aware, ignore this notification and do not restate prior responses.
+
+<task>
+kind: shell
+status: success
+task_id: 51150
+title: Confirm nothing is listening on 3010
+tool_call_id: call-41b1e34d-1cdf-4a15-badf-34b3f3f3a01a-269
+fc_f5561f22-aec9-9958-ae91-a0ed72a1ea9e_1
+output_path: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51150.txt
+</task>
+</system_notification>
+<user_query>Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>
+
+---
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+Port 3010 is now listening successfully.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: C:\Users\moida\.cursor\projects\d-development-personal-proj-huda\terminals\51150.txt</summary>
+
+</details></tool-use>
+
+_**Agent (grok-4.6)**_
+
+<think><details><summary>Thought Process</summary>
+The task completed successfully. Port 3010 shows no active listeners.
+</details></think>
+
+_**Agent (grok-4.6)**_
+
+Port **3010** is clear — nothing is listening there now.
